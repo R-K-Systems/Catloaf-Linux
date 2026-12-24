@@ -1,0 +1,48 @@
+#!/bin/sh
+# CatloafLinux - Canlı kurtarma oturumu başlatma betiği
+
+case "$1" in
+  start)
+    # Türkçe konsol klavye düzenini yükle
+    if command -v loadkeys >/dev/null 2>&1; then
+      loadkeys trq >/dev/null 2>&1 || true
+    fi
+
+    # Ortam değişkenleri
+    export LANG=tr_TR.UTF-8
+    export LC_ALL=tr_TR.UTF-8
+    export HOME=/root
+    export XDG_RUNTIME_DIR=/tmp/runtime-root
+    mkdir -p "$XDG_RUNTIME_DIR"
+    chmod 700 "$XDG_RUNTIME_DIR"
+
+    # Çekirdek parametresinde catloaf.cli=1 varsa grafik oturumu başlatma
+    if grep -qw "catloaf.cli=1" /proc/cmdline; then
+      echo "CatloafLinux CLI kurtarma modu aktif."
+      exit 0
+    fi
+
+    # Arka planda X11 + Openbox masaüstünü başlat
+    if command -v xinit >/dev/null 2>&1; then
+      echo "CatloafLinux grafik kurtarma ortami baslatiliyor..."
+      (
+        sleep 1
+        exec xinit /root/.xinitrc -- /usr/bin/Xorg :0 vt1 -nolisten tcp
+      ) >/var/log/catloaf-xorg.log 2>&1 &
+    fi
+    ;;
+  stop)
+    killall Xorg openbox-session 2>/dev/null || true
+    ;;
+  restart)
+    "$0" stop
+    sleep 1
+    "$0" start
+    ;;
+  *)
+    echo "Kullanim: $0 {start|stop|restart}"
+    exit 1
+    ;;
+esac
+
+exit 0

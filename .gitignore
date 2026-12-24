@@ -1,0 +1,6 @@
+# Buildroot çıktıları ve geçici derleme dizinleri
+buildroot/
+output/
+*.iso
+*.img
+.tools/

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+  <menu id="root-menu" label="CatloafLinux Kurtarma">
+    <separator label="CatloafLinux v0.1" />
+    <item label="Terminal (xterm)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11</command></action>
+    </item>
+    <item label="Dosya Yoneticisi (PCManFM)">
+      <action name="Execute"><command>pcmanfm</command></action>
+    </item>
+    <item label="Midnight Commander (mc)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11 -e mc</command></action>
+    </item>
+    <separator label="Disk ve Kurtarma" />
+    <item label="Diskleri Listele (lsblk)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11 -hold -e lsblk -f</command></action>
+    </item>
+    <item label="Bolum Duzenleyici (cfdisk)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11 -e sh -c 'lsblk; echo ""; read -p "Disk yolu (ornek /dev/sda): " d; cfdisk "$d"'</command></action>
+    </item>
+    <item label="Veri Kurtarma (TestDisk)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11 -e testdisk</command></action>
+    </item>
+    <item label="Sistem Izleyici (htop)">
+      <action name="Execute"><command>xterm -fa "DejaVu Sans Mono" -fs 11 -e htop</command></action>
+    </item>
+    <separator label="Sistem" />
+    <item label="Yeniden Baslat">
+      <action name="Execute"><command>reboot</command></action>
+    </item>
+    <item label="Bilgisayari Kapat">
+      <action name="Execute"><command>poweroff</command></action>
+    </item>
+  </menu>
+</openbox_menu>

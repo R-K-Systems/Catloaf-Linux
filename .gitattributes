@@ -1,0 +1,9 @@
+# Linux betikleri ve yapılandırma dosyaları her zaman LF satır sonu kullanmalı
+*.sh text eol=lf
+*.fragment text eol=lf
+*.cfg text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+S99catloaf-live text eol=lf
+.xinitrc text eol=lf
+autostart text eol=lf

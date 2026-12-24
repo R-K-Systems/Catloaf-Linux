@@ -1,0 +1,89 @@
+name: CatloafLinux ISO Derleme
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      buildroot_version:
+        description: "Buildroot LTS surumu"
+        required: false
+        default: "2025.02"
+
+jobs:
+  build-iso:
+    name: Buildroot x86_64 Hibrit ISO
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+
+    env:
+      BUILDROOT_VERSION: ${{ github.event.inputs.buildroot_version || '2025.02' }}
+      ISO_NAME: catloaf-linux-v0.1-x86_64.iso
+
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Derleme ve ISO araclarini kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex libncurses-dev libssl-dev \
+            bc cpio unzip rsync wget curl git python3 file patch perl \
+            sed make binutils diffutils gzip bzip2 tar findutils \
+            grub-pc-bin grub-efi-amd64-bin grub-common xorriso mtools \
+            ccache
+
+      - name: Betiklere calistirma izni ver
+        run: |
+          chmod +x board/catloaf/post-build.sh board/catloaf/make-iso.sh \
+            board/catloaf/rootfs_overlay/etc/init.d/S99catloaf-live \
+            board/catloaf/rootfs_overlay/root/.xinitrc \
+            board/catloaf/rootfs_overlay/root/.config/openbox/autostart
+
+      - name: Buildroot indir
+        run: |
+          curl -fsSL "https://buildroot.org/downloads/buildroot-${BUILDROOT_VERSION}.tar.xz" \
+            -o "/tmp/buildroot-${BUILDROOT_VERSION}.tar.xz"
+          tar -xf "/tmp/buildroot-${BUILDROOT_VERSION}.tar.xz" -C "${GITHUB_WORKSPACE}"
+          mv "${GITHUB_WORKSPACE}/buildroot-${BUILDROOT_VERSION}" "${GITHUB_WORKSPACE}/buildroot"
+
+      - name: Buildroot indirme onbellegini yukle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ github.workspace }}/buildroot-dl
+          key: br-dl-${{ env.BUILDROOT_VERSION }}-${{ hashFiles('configs/catloaf_x86_64_defconfig') }}
+          restore-keys: |
+            br-dl-${{ env.BUILDROOT_VERSION }}-
+
+      - name: CatloafLinux defconfig uygula
+        run: |
+          mkdir -p "${GITHUB_WORKSPACE}/buildroot-dl" "${GITHUB_WORKSPACE}/output"
+          make -C "${GITHUB_WORKSPACE}/buildroot" \
+            O="${GITHUB_WORKSPACE}/output" \
+            BR2_EXTERNAL="${GITHUB_WORKSPACE}" \
+            BR2_DL_DIR="${GITHUB_WORKSPACE}/buildroot-dl" \
+            catloaf_x86_64_defconfig
+
+      - name: CatloafLinux cekirdek ve rootfs derle
+        run: |
+          make -C "${GITHUB_WORKSPACE}/buildroot" \
+            O="${GITHUB_WORKSPACE}/output" \
+            BR2_EXTERNAL="${GITHUB_WORKSPACE}" \
+            BR2_DL_DIR="${GITHUB_WORKSPACE}/buildroot-dl" \
+            -j"$(nproc)"
+
+      - name: BIOS + UEFI hibrit ISO olustur
+        run: |
+          ./board/catloaf/make-iso.sh \
+            "${GITHUB_WORKSPACE}/output/images" \
+            "${GITHUB_WORKSPACE}/${ISO_NAME}"
+
+      - name: ISO dosyasini artifact olarak yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: catloaf-linux-x86_64-iso
+          path: ${{ github.workspace }}/${{ env.ISO_NAME }}
+          if-no-files-found: error
+          retention-days: 30

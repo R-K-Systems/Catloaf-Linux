@@ -1,0 +1,6 @@
+# CatloafLinux Openbox otomatik başlangıç uygulamaları
+setxkbmap tr &
+
+# Açılışta kurtarma terminalini hazır aç
+xterm -fa "DejaVu Sans Mono" -fs 11 -title "CatloafLinux Kurtarma Terminali" \
+  -e sh -c 'echo "========================================="; echo "  CatloafLinux Kurtarma Ortami (v0.1)"; echo "  Turkce klavye (trq) aktif."; echo "  Sag tiklayarak kurtarma menusunu acin."; echo "  Ornekler: lsblk | cfdisk | mc | testdisk"; echo "========================================="; echo ""; exec bash' &
